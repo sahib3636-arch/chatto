@@ -1,0 +1,15 @@
+{
+  "name": "whatsapp-clone-chat",
+  "version": "1.0.0",
+  "description": "Account-free, real-time WhatsApp-like chat with picture & video sharing",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^2.0.1",
+    "socket.io": "^4.7.5",
+    "socket.io-client": "^4.8.4"
+  }
+}
