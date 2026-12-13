@@ -1,5 +1,7 @@
 # Chatto — WhatsApp-style account-free chat
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/sahib3636-arch/chatto)
+
 A lightweight, real-time chat app where **two people can talk and share photos & videos
 without any account, phone number, or sign-up**. One person creates a room and shares a
 link; the other opens it. That's it.
