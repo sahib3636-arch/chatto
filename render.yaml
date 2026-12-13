@@ -1,0 +1,15 @@
+# Render "Blueprint" — `render.yaml` is auto-detected when you
+# create a Web Service from this GitHub repo (no manual config needed).
+services:
+  - type: web
+    name: chatto
+    runtime: docker
+    plan: free          # $0/mo, no credit card required
+    branch: main
+    healthCheckPath: /
+    autoDeploy: true    # every push to main rebuilds & redeploys
+    envVars:
+      - key: PORT
+        value: "3000"
+      - key: NODE_ENV
+        value: production

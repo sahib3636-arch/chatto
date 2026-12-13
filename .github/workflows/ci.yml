@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Syntax check
+        run: node --check server.js
+
+      - name: Smoke test (start server, hit health endpoint, stop)
+        run: |
+          node server.js &
+          SERVER_PID=$!
+          sleep 3
+          curl -fsS http://localhost:3000/ >/dev/null || (echo "health check failed" && kill $SERVER_PID && exit 1)
+          curl -fsS http://localhost:3000/api/new-room | grep -q room || (echo "new-room failed" && kill $SERVER_PID && exit 1)
+          kill $SERVER_PID
+          echo "smoke test passed"

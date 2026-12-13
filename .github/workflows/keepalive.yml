@@ -1,0 +1,19 @@
+# Keep-alive: pings the deployed app every 10 minutes so the
+# Render FREE tier never spins down from inactivity (true 24/7 uptime).
+# Requires the repo secret APP_URL = https://your-app.onrender.com
+name: Keep Alive
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # every 10 minutes
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping app health endpoint
+        if: ${{ secrets.APP_URL != '' }}
+        run: curl -fsS "$APP_URL/" || echo "app not reachable (will retry next run)"
+        env:
+          APP_URL: ${{ secrets.APP_URL }}

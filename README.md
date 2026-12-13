@@ -23,9 +23,41 @@ npm start
 # open http://localhost:3000
 ```
 
-## Deploy
-The app is a single Node.js process. It works on any host that supports WebSockets
-(e.g. Render, Railway, Fly.io, Heroku, or the included e2b live preview).
+## Deploy (24/7, free)
+
+GitHub Actions **cannot** host a public always-on WebSocket server (ephemeral
+runners, 6h cap, no public URL). The app must run on real infrastructure; GitHub
+is used as the control plane (auto-deploy on push + a keep-alive ping).
+
+**Recommended: Render (free, no credit card, supports WebSockets)**
+
+1. Sign up at https://render.com (free).
+2. **New → Web Service → Connect GitHub → select this repo.**
+   Render auto-detects `render.yaml` (Docker, free plan, auto-deploy on push).
+3. Click **Create Web Service**. Within ~2 min your app is live at
+   `https://chatto-xxxx.onrender.com`.
+4. **Prevent sleep:** in this repo go to
+   *Settings → Secrets and variables → Actions* and add:
+   - `APP_URL` = your Render URL (e.g. `https://chatto-xxxx.onrender.com`)
+   - `RENDER_DEPLOY_HOOK` = the Deploy Hook URL from
+     *Render Service → Settings → Deploy Hook* (optional but makes push→deploy explicit).
+   The `Keep Alive` workflow then pings the app every 10 min so the free tier
+   never spins down → effective 24/7 uptime.
+
+That's it — every `git push` to `main` now rebuilds and redeploys automatically,
+and the app stays up around the clock.
+
+**Other hosts** (all read the same `Dockerfile`):
+- **Railway** — `railway.json` friendly; connect repo, deploy. (Free trial, then paid.)
+- **Fly.io** — `fly launch` + `fly deploy`. (Free tier, needs payment method.)
+- **Oracle Always-Free VM** — truly always-on, no sleep, needs a card for signup.
+- **Heroku / Koyeb / DigitalOcean App Platform** — connect the GitHub repo and deploy.
+
+> ⚠️ **Storage note:** uploaded media and chat history live on the server's local
+> disk. On Render's free tier the filesystem is **ephemeral** (resets on each
+> deploy/restart), so media won't survive redeploys. For durable media, point
+> uploads at object storage (Cloudflare R2 / AWS S3 / Supabase) — happy to wire
+> that up if you want it.
 
 ## Project structure
 ```

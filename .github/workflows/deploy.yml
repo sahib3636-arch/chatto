@@ -1,0 +1,20 @@
+# Autonomous deploy: every push to main triggers a Render rebuild.
+# Requires the repo secret RENDER_DEPLOY_HOOK (created in Render:
+# Service -> Settings -> Deploy Hook). If autoDeploy is already on in
+# render.yaml, Render redeploys on push regardless; this hook makes the
+# trigger explicit and works even if autoDeploy is later toggled off.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy
+        if: ${{ secrets.RENDER_DEPLOY_HOOK != '' }}
+        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK"
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
